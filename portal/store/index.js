@@ -243,6 +243,26 @@ function sanitizeVisitsList(list, existing) {
   return existing ? (existing.visits || []) : [];
 }
 
+/* Pens the atelier removed by mistake and saved. The whole pen — custom
+   phases, its own start day — is kept so reopening the card can put it back
+   exactly as it was, with the hour it was taken, if one was set. Capped
+   like every other list on the record, and never sent to her phone. */
+function sanitizeRemovedPens(list, existing) {
+  if (!Array.isArray(list)) {
+    return existing && Array.isArray(existing.removedPens) ? existing.removedPens : [];
+  }
+  return list.slice(0, 10).map(r => {
+    if (!r || typeof r !== 'object') return null;
+    const pen = sanitizePen(r.pen);
+    if (!pen) return null;
+    const out = { pen };
+    if (typeof r.penTime === 'string' && TIME_BAND.test(r.penTime)) out.penTime = r.penTime;
+    out.removedAt = typeof r.removedAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(r.removedAt)
+      ? r.removedAt : nowIso();
+    return out;
+  }).filter(Boolean);
+}
+
 function sanitize(input, existing = null) {
   const rec = {
     slug: normalizeSlug(input.slug || (existing && existing.slug)),
@@ -271,6 +291,10 @@ function sanitize(input, existing = null) {
   };
   const settings = sanitizeSettings(input.settings, existing);
   if (settings) rec.settings = settings;
+  // Only kept when there is something to restore. An empty list is omitted
+  // rather than stored, so clearing the last entry clears the field.
+  const removedPens = sanitizeRemovedPens(input.removedPens, existing);
+  if (removedPens.length) rec.removedPens = removedPens;
   // A card is blank until it has someone's name, a prescribed pen, or a
   // pen she added herself — and only then. Saying so here means the
   // dashboard never has to remember to set it, and a patient who starts

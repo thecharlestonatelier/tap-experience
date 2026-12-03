@@ -72,7 +72,7 @@ gcloud run deploy "$SERVICE" \
   --region "$REGION" \
   --allow-unauthenticated \
   --set-env-vars CARD_STORE=firestore,NODE_ENV=production \
-  --set-secrets "$SECRETS",AGENT_TOKEN=agent-token:latest
+  --set-secrets "$SECRETS"
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
 

@@ -627,16 +627,42 @@ async function boot() {
   await start();
 }
 
+let started = false;
+let resumeEditor = false;
+
+function requireSignIn() {
+  if ($('editor').open) {
+    resumeEditor = true;
+    $('editor').close();
+  }
+  $('app').hidden = true;
+  $('gate').hidden = false;
+  const hint = $('gate').querySelector('.hint');
+  if (hint) hint.textContent = 'Your session expired — sign in again. Your unsaved edits are still here.';
+  $('pass').value = '';
+  $('pass').focus();
+}
+
 $('signIn').addEventListener('click', async () => {
   try {
     await api('/api/session', { method: 'POST', body: JSON.stringify({ passphrase: $('pass').value }) });
     $('gate').hidden = true;
+    if (started) {
+      $('app').hidden = false;
+      if (resumeEditor) {
+        resumeEditor = false;
+        $('editor').showModal();
+        toast('Signed back in — press Save to finish.', 4000);
+      }
+      return;
+    }
     await start();
   } catch { toast('That passphrase was not accepted.'); }
 });
 $('pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('signIn').click(); });
 
 async function start() {
+  started = true;
   $('app').hidden = false;
   TEMPLATES = resolveDoses(
     await (await fetch('/templates.json', { cache: 'no-store' })).json());
@@ -1065,6 +1091,7 @@ $('makeBlanks').addEventListener('click', async () => {
 function openEditor(slug) {
   editing = JSON.parse(JSON.stringify(CARDS.find(c => c.slug === slug)));
   if (!editing) return;
+  editing._removed = [];
   $('editTitle').textContent = editing.name || 'Unassigned card';
   $('editUrl').textContent = cardUrl(editing.slug);
   $('editBytes').innerHTML = fitsNote(cardUrl(editing.slug));
@@ -1625,9 +1652,42 @@ function stoppedByHer() {
     <div class="pen-head"><span class="pen-name">She has stopped these</span></div>
     <p class="setup-note">Still prescribed, not on her schedule. She took
     ${off.length === 1 ? 'it' : 'them'} off her own card.</p>
-    ${off.map(id => `<div class="phase" style="grid-template-columns:1fr auto">
+    ${off.map(id => `<div class="phase" style="grid-template-columns:1fr auto auto;gap:8px">
       <span class="pen-name" style="font-size:13px">${name(id)}</span>
       <button type="button" class="ghost sm" data-undrop="${id}">Put it back</button>
+      <button type="button" class="danger sm" data-dismiss-stopped="${id}">Remove</button>
+    </div>`).join('')}
+  </div>`;
+}
+
+function removedPending() {
+  const list = (editing && editing._removed) || [];
+  if (!list.length) return '';
+  const name = id => (TEMPLATES.templates.find(t => t.id === id) || {}).name || id;
+  return `<div class="pen-row" style="border-style:dashed;border-color:var(--brass)">
+    <div class="pen-head"><span class="pen-name">Removed &mdash; not saved yet</span></div>
+    ${list.map((r, ri) => `<div class="phase" style="grid-template-columns:1fr auto">
+      <span class="pen-name" style="font-size:13px">${esc(name(r.pen.template))}</span>
+      <button type="button" class="ghost sm" data-undo-drop="${ri}">Undo</button>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* Pens removed by an earlier save. The usual mistake is removing a pen from
+   the wrong patient's card, so the whole pen is kept on the record and can
+   be put back exactly as it was, however long ago she noticed. */
+function recentlyRemoved() {
+  const list = (editing && editing.removedPens) || [];
+  if (!list.length) return '';
+  const name = id => (TEMPLATES.templates.find(t => t.id === id) || {}).name || id;
+  return `<div class="pen-row" style="border-style:dashed;border-color:var(--brass)">
+    <div class="pen-head"><span class="pen-name">Recently removed</span></div>
+    <p class="setup-note">Removed from this card. Restore puts it back with its original settings.</p>
+    ${list.map((r, ri) => `<div class="phase" style="grid-template-columns:1fr auto auto;gap:8px">
+      <span class="pen-name" style="font-size:13px">${esc(name(r.pen.template))}${
+        r.removedAt ? ` <span class="hint" style="margin:0">${esc(ago(r.removedAt))}</span>` : ''}</span>
+      <button type="button" class="ghost sm" data-restore-removed="${ri}">Restore</button>
+      <button type="button" class="danger sm" data-clear-removed="${ri}">Clear</button>
     </div>`).join('')}
   </div>`;
 }
@@ -1795,13 +1855,9 @@ function penTimeId(pens, i) {
 
 function renderPens() {
   const list = $('penList');
-  const hers = stoppedByHer() + addedByHer();
-  if (!editing.pens || !editing.pens.length) {
-    list.innerHTML = hers ||
-      '<p class="hint" style="margin:0">Nothing on this card yet.</p>';
-    return;
-  }
-  list.innerHTML = hers + editing.pens.map((pen, pi) => {
+  const hers = stoppedByHer() + addedByHer() + removedPending() + recentlyRemoved();
+  const pens = editing.pens || [];
+  list.innerHTML = hers + pens.map((pen, pi) => {
     const t = TEMPLATES.templates.find(x => x.id === pen.template) || {};
     const phases = pen.phases || t.phases || [];
     const key = pen.template;
@@ -1856,6 +1912,9 @@ function renderPens() {
       <button type="button" class="ghost sm" data-addphase="${pi}" style="margin-top:10px">Add phase</button>
     </div>`;
   }).join('');
+  if (!list.innerHTML) {
+    list.innerHTML = '<p class="hint" style="margin:0">Nothing on this card yet.</p>';
+  }
 
   list.querySelectorAll('input').forEach(inp =>
     inp.addEventListener('input', () => {
@@ -1899,9 +1958,71 @@ function renderPens() {
       renderPens();
     }));
 
+  list.querySelectorAll('[data-dismiss-stopped]').forEach(b =>
+    b.addEventListener('click', () => {
+      const id = b.dataset.dismissStopped;
+      const pens = editing.pens || [];
+      let idx = pens.findIndex((p, pi) => penTimeId(pens, pi) === id);
+      if (idx < 0) idx = pens.findIndex(p => p.template === String(id).split('#')[0]);
+      if (idx >= 0) {
+        editing._removed = editing._removed || [];
+        editing._removed.push({ pen: pens[idx], index: idx });
+        pens.splice(idx, 1);
+      }
+      editing.dropped = (editing.dropped || []).filter(x => x !== id);
+      renderPens();
+      renderTimes();
+    }));
+
+  list.querySelectorAll('[data-undo-drop]').forEach(b =>
+    b.addEventListener('click', () => {
+      const ri = Number(b.dataset.undoDrop);
+      const pending = editing._removed || [];
+      const r = pending[ri];
+      if (!r) return;
+      pending.splice(ri, 1);
+      editing.pens = editing.pens || [];
+      editing.pens.splice(Math.min(r.index, editing.pens.length), 0, r.pen);
+      if (r.penTimeKey && r.penTimeValue) {
+        editing.settings = editing.settings || {};
+        editing.settings.penTimes = editing.settings.penTimes || {};
+        editing.settings.penTimes[r.penTimeKey] = r.penTimeValue;
+      }
+      renderPens();
+      renderTimes();
+    }));
+
+  list.querySelectorAll('[data-restore-removed]').forEach(b =>
+    b.addEventListener('click', () => {
+      const ri = Number(b.dataset.restoreRemoved);
+      const pending = editing.removedPens || [];
+      const r = pending[ri];
+      if (!r || !r.pen) return;
+      pending.splice(ri, 1);
+      editing.pens = editing.pens || [];
+      editing.pens.push(r.pen);
+      if (r.penTime) {
+        editing.settings = editing.settings || {};
+        editing.settings.penTimes = editing.settings.penTimes || {};
+        editing.settings.penTimes[penTimeId(editing.pens, editing.pens.length - 1)] = r.penTime;
+      }
+      renderPens();
+      renderTimes();
+    }));
+
+  list.querySelectorAll('[data-clear-removed]').forEach(b =>
+    b.addEventListener('click', () => {
+      const ri = Number(b.dataset.clearRemoved);
+      if (!editing.removedPens) return;
+      editing.removedPens.splice(ri, 1);
+      renderPens();
+    }));
+
   list.querySelectorAll('[data-drop]').forEach(b =>
     b.addEventListener('click', () => {
-      const pen = editing.pens[b.dataset.drop];
+      const idx = Number(b.dataset.drop);
+      const pen = editing.pens[idx];
+      if (!pen) return;
       const t = TEMPLATES.templates.find(x => x.id === pen.template) || {};
       // Taking a pen off a card takes it off her phone on the next tap.
       // Worth one question, since the usual reason is that it was added
@@ -1909,7 +2030,12 @@ function renderPens() {
       if (!confirm(`Remove ${t.name || pen.template} from this card?\n\n` +
                    `It disappears from her protocol the next time she opens it. ` +
                    `Nothing is saved until you press Save.`)) return;
-      editing.pens.splice(b.dataset.drop, 1);
+      const penTimeKey = penTimeId(editing.pens, idx);
+      const penTimeValue = editing.settings && editing.settings.penTimes
+        ? editing.settings.penTimes[penTimeKey] : undefined;
+      editing._removed = editing._removed || [];
+      editing._removed.push({ pen, index: idx, penTimeKey, penTimeValue });
+      editing.pens.splice(idx, 1);
       renderPens();
       renderTimes();   // the removed pen's row goes with it, so its penTimes key clears on save
     }));
@@ -2008,17 +2134,26 @@ $('saveCard').addEventListener('click', async () => {
 
   const before = (editing.settings && editing.settings.rev) || 0;
   const sent = JSON.parse(JSON.stringify(editing));
+  // Undo bookkeeping is studio-only; never push it onto the card record.
+  delete sent._removed;
+  // Always send the restore list — an empty one is how clearing the last
+  // entry tells the server to forget it.
+  sent.removedPens = editing.removedPens || [];
   let saved;
   try {
-    saved = await api(`/api/cards/${editing.slug}`, { method: 'PUT', body: JSON.stringify(editing) });
+    saved = await api(`/api/cards/${editing.slug}`, { method: 'PUT', body: JSON.stringify(sent) });
   } catch (err) {
+    if (err && err.status === 401) {
+      requireSignIn();
+      return;
+    }
     const code = err && err.body && err.body.error;
     if (code === 'pen_start_locked' || code === 'pen_time_locked') {
       const key = err.body.pen;
       const name = (TEMPLATES.templates.find(t => t.id === key) || {}).name || key;
       return toast(`Locked — ${name}'s first dose is logged. Use Force to override.`, 8000);
     }
-    throw err;
+    return toast(reason('Could not save', err), 6000);
   }
 
   // Did the record actually take what was typed? A phase with no dial
@@ -2026,6 +2161,7 @@ $('saveCard').addEventListener('click', async () => {
   // phase is the kind of thing found weeks later on a patient's phone.
   // Compare what came back against what went out and say so here.
   const lost = phasesLost(sent, saved);
+  editing._removed = [];
   $('editor').close();
   await refresh();
   if (lost) return toast(lost, 8000);
@@ -2041,7 +2177,12 @@ $('cancelEdit').addEventListener('click', () => $('editor').close());
 
 $('deleteCard').addEventListener('click', async () => {
   if (!confirm(`Delete /${editing.slug}? Any tag already written with this address will stop working.`)) return;
-  await api(`/api/cards/${editing.slug}`, { method: 'DELETE' });
+  try {
+    await api(`/api/cards/${editing.slug}`, { method: 'DELETE' });
+  } catch (err) {
+    if (err && err.status === 401) return requireSignIn();
+    return toast(reason('Could not delete', err), 6000);
+  }
   $('editor').close();
   await refresh();
   toast('Card deleted.');

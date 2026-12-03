@@ -856,7 +856,49 @@ function penIds(pens) {
 async function writeCard(res, req, slug, existing) {
   if (!existing) return json(res, 404, { error: 'not_found' });
   const body = await readBody(req);
-  const next = sanitize(Object.assign({}, body, { slug }), existing);
+  // `added` is owned by the patient (/api/added/:slug), never edited by
+  // Studio. Always preserve the stored list so a stale Studio tab cannot
+  // wipe peptides the patient added on her phone.
+  const next = sanitize(Object.assign({}, body, { slug, added: existing.added || [] }), existing);
+  // If the clinician removed a prescribed pen that the patient had stopped,
+  // prune its orphaned id from `dropped` so it does not linger in Studio.
+  if (next.dropped && next.dropped.length) {
+    const validIds = new Set(penIds(next.pens));
+    next.dropped = next.dropped.filter(id => validIds.has(id));
+  }
+
+  // Anything on the card before this save and gone after it was removed by
+  // the clinician. Keep the whole pen, not just its template, so reopening
+  // the card can put it back with its custom phases, start day and hour.
+  // Twin pens share a template, so match on start day first, then consume
+  // each match so removing one of two identical pens records one removal.
+  const beforePens = existing.pens || [];
+  const unmatched = (next.pens || []).slice();
+  const beforeIds = penIds(beforePens);
+  const pulled = [];
+  beforePens.forEach((pen, pi) => {
+    let at = unmatched.findIndex(p => p.template === pen.template &&
+      String(p.startDate || '') === String(pen.startDate || ''));
+    if (at < 0) at = unmatched.findIndex(p => p.template === pen.template);
+    if (at >= 0) unmatched.splice(at, 1);
+    else pulled.push({ pen, id: beforeIds[pi] });
+  });
+  if (pulled.length) {
+    const storedTimes = (existing.settings && existing.settings.penTimes) || {};
+    const pending = Array.isArray(next.removedPens) ? next.removedPens.slice() : [];
+    const fresh = [];
+    pulled.forEach(({ pen, id }) => {
+      // Already queued by the client? Keep its entry rather than duplicating.
+      if (pending.some(r => r && r.pen && r.pen.template === pen.template &&
+          String(r.pen.startDate || '') === String(pen.startDate || ''))) return;
+      const entry = { pen };
+      const penTime = storedTimes[id];
+      if (penTime) entry.penTime = penTime;
+      entry.removedAt = new Date().toISOString();
+      fresh.push(entry);
+    });
+    if (fresh.length) next.removedPens = fresh.concat(pending).slice(0, 10);
+  }
 
   // A pen's start day and time are historical once its first dose is logged.
   // The patient's chips lock in the UI; this is the server half, so a stale

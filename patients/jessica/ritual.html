@@ -587,6 +587,22 @@
   }
   .site[aria-pressed="true"] { background: var(--espresso); border-color: var(--espresso); color: #F6F0E7; }
 
+  /* The dose she actually took can differ from the one on the schedule, so
+     the confirmation sheet keeps the scheduled number editable. */
+  .units-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .units-row label {
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  }
+  .units-field {
+    margin-left: auto; width: 96px; padding: 10px 12px;
+    border: 1px solid var(--hairline); border-radius: 10px;
+    background: var(--card); color: var(--espresso);
+    font-family: 'Jost', sans-serif; font-size: 17px;
+    font-feature-settings: 'lnum' 1; text-align: right;
+  }
+  .units-field:focus { outline: none; border-color: var(--brass-soft); }
+  .units-note { font-size: 12px; line-height: 1.5; color: var(--muted); margin-bottom: 18px; min-height: 18px; }
+
   .time-row {
     display: flex; align-items: center; gap: 12px;
     padding: 11px 0; border-top: 1px solid var(--hairline);
@@ -726,6 +742,11 @@
     <p class="modal-eyebrow" id="modalEyebrow">Confirm injection</p>
     <h2 class="modal-title" id="modalTitle">Log today's dose?</h2>
     <p class="modal-body" id="modalBody"></p>
+    <div class="units-row">
+      <label for="logUnits">Units taken</label>
+      <input class="units-field" id="logUnits" type="number" min="1" step="1" inputmode="numeric">
+    </div>
+    <p class="units-note" id="logUnitsNote" aria-live="polite"></p>
     <div id="modalFig" hidden></div>
     <div class="site-pick" id="sitePick"></div>
     <div class="btn-row">
@@ -1769,6 +1790,28 @@ function canLog(pen, d) {
   return isDue(pen, d) && !isLogged(pen.id, d);
 }
 
+/* Keep the note beside the units input honest as she edits the number.
+   The scheduled dose is the reference; everything below scales with what
+   she actually took, so 30 units on a 32-unit schedule reads as 30. */
+function updateLogUnitsNote(dose, value) {
+  const note = document.getElementById('logUnitsNote');
+  if (!note) return;
+  if (!dose) { note.textContent = ''; return; }
+  const scheduled = dose.units;
+  const units = Number(value);
+  if (!Number.isFinite(units) || units <= 0) {
+    note.textContent = `Recommended dose: ${scheduled} units.`;
+    return;
+  }
+  const ml = units * ML_PER_UNIT;
+  const primary = primaryOf(dose);
+  const mg = scheduled > 0 ? primary.mg * units / scheduled : primary.mg;
+  const amount = `${units} units · ${round(ml, 2)} mL · ${primary.name} ${round(mg, 2)} mg`;
+  note.textContent = units === scheduled
+    ? `Recommended: ${amount}`
+    : `Adjusted: ${amount} (recommended ${scheduled})`;
+}
+
 function openLog(id, when) {
   const pen = PENS.find(p => p.id === id);
   const t = today();
@@ -1799,6 +1842,11 @@ function openLog(id, when) {
       ? `${dialLead(pen)} ${dose.units}`
       : `${dialLead(pen)} ${dose.units} · ${round(dose.ml,2)} mL — ` +
         `${primaryOf(dose).name} ${round(primaryOf(dose).mg,2)} mg`;
+
+  const unitsInput = document.getElementById('logUnits');
+  unitsInput.value = dose.units;
+  unitsInput.oninput = () => updateLogUnitsNote(dose, unitsInput.value);
+  updateLogUnitsNote(dose, dose.units);
 
   const fig = document.getElementById('modalFig');
   fig.innerHTML = (!past && isSyringe(pen)) ? syringeFigure(dose.units) : '';
@@ -1833,10 +1881,29 @@ async function confirmLog() {
   const site = chosenSite;
   const d = pendingDay || today();
   const past = iso(d) !== iso(today());
-  closeLog();
-  if (!pen) return;
+  if (!pen) { closeLog(); return; }
 
   const dose = doseOn(pen, d);
+  // The number in the sheet is the truth she just entered. An empty or
+  // unreadable field falls back to the scheduled dose; zero or below is a
+  // mistake worth stopping for, not a dose to record.
+  const input = document.getElementById('logUnits');
+  const raw = input ? input.value.trim() : '';
+  let actualUnits = Number(raw);
+  if (raw === '' || !Number.isFinite(actualUnits)) actualUnits = dose ? dose.units : 0;
+  actualUnits = Math.round(actualUnits);
+  if (!Number.isFinite(actualUnits) || actualUnits <= 0) {
+    showToast('Enter the units taken — a whole number greater than zero.');
+    return;
+  }
+  // The pen's mg label scales with the draw: 30 of a scheduled 32 units
+  // delivers 30/32 of the scheduled peptide.
+  let actualMg = dose ? dose.totalMg : 0;
+  if (dose && dose.units > 0 && dose.totalMg) {
+    actualMg = dose.totalMg * (actualUnits / dose.units);
+  }
+
+  closeLog();
   addLog(pen.id, d, site);                 // the site, locally, as before
 
   // The same record a tapped vial writes, from the same patient's card.
@@ -1850,7 +1917,7 @@ async function confirmLog() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           slug, template: penKeyOf(pen), pen: pen.name, frequency: freqText(pen),
-          units: dose.units, mg: round(dose.totalMg, 3), site: site || '',
+          units: actualUnits, mg: round(actualMg, 3), site: site || '',
           // For today, `at` is the moment she pressed the button, which is
           // the injection. For a day she is filling in afterwards we do not
           // know the moment, so it is that day at the hour the dose was
