@@ -616,9 +616,16 @@ async function start() {
   renderDeploy();
   renderAlerts();
   renderPushHealth();
+  /* Drafts are listed so they can be reviewed here, but apart and marked,
+     and adding one asks first (see addPen). Putting one on a card is the
+     physician's yes for that patient. */
+  const ready = TEMPLATES.templates.filter(t => t.id !== 'custom' && !t.retired && !t.draft);
+  const drafts = TEMPLATES.templates.filter(t => t.draft && !t.retired);
   $('penPick').innerHTML = '<option value="">Add a peptide…</option>' +
-    TEMPLATES.templates.filter(t => t.id !== 'custom' && !t.retired)
-      .map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+    ready.map(t => `<option value="${t.id}">${t.name}</option>`).join('') +
+    (drafts.length ? `<optgroup label="Drafts — awaiting your review">${
+      drafts.map(t => `<option value="${t.id}">DRAFT · ${t.name}</option>`).join('')
+    }</optgroup>` : '');
   await refresh();
   updatePreview();
 }
@@ -809,7 +816,9 @@ function renderVials() {
   const forName = forSlug
     ? (CARDS.find(c => c.slug === forSlug) || {}).name || forSlug : '';
   $('vialRows').innerHTML = (TEMPLATES.templates || [])
-    .filter(t => t.id !== 'custom' && !t.retired)
+    // No sticker for a draft: a written tag outlives the review, and a vial
+    // labelled before its dosing is approved is one that can be dispensed.
+    .filter(t => t.id !== 'custom' && !t.retired && !t.draft)
     .map(t => {
       // A template that carries its own lot — a single dispensed vial
       // rather than a stocked pen — fills its own row, so the number that
@@ -1759,6 +1768,15 @@ function renderPens() {
 $('addPen').addEventListener('click', () => {
   const id = $('penPick').value;
   if (!id) return;
+  /* A draft on a card is a draft in front of a patient. Say what is still
+     unresolved, in full, and only go on with an explicit yes. */
+  const t = TEMPLATES.templates.find(x => x.id === id);
+  if (t && t.draft) {
+    const open = (t._review || []).map(r => `• ${r}`).join('\n');
+    if (!confirm(`${t.name} is a DRAFT awaiting your review.\n\n` +
+                 (open ? `Still unresolved:\n${open}\n\n` : '') +
+                 `Put it on this card anyway? The patient will see it once you save.`)) return;
+  }
   editing.pens = editing.pens || [];
   editing.pens.push({ template: id });
   $('penPick').value = '';

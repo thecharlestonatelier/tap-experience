@@ -548,6 +548,506 @@
         4
       ],
       "store": "freezer"
+    },
+    {
+      "route": "Subcutaneous",
+      "delivery": "syringe",
+      "stepsKey": "injectionStepsVial",
+      "diluent": "Bacteriostatic water",
+      "store": "fridge",
+      "storage": "Refrigerate after mixing.",
+      "draft": true,
+      "id": "cjcipa2x",
+      "short": "ci2",
+      "color": "plum",
+      "name": "CJC-1295 / Ipamorelin 2X Blend (no DAC)",
+      "_source": "CJC-1295/Ipamorelin 2X blend, no DAC: 5mg/5mg, 5mL, 5x weekly bedtime; 20u 200/200mcg / 25u 250/250mcg / 30u 300/300mcg",
+      "components": [
+        {
+          "name": "CJC-1295 No DAC",
+          "mg": 5
+        },
+        {
+          "name": "Ipamorelin",
+          "mg": 5
+        }
+      ],
+      "vialMg": 10,
+      "diluentMl": 5,
+      "volumeMl": 5,
+      "schedule": {
+        "on": 5,
+        "off": 2
+      },
+      "time": "Evening",
+      "statedFrequency": "5x weekly bedtime",
+      "phases": [
+        {
+          "name": "Start",
+          "units": 20,
+          "days": null,
+          "stated": "200/200mcg"
+        },
+        {
+          "name": "Ramp",
+          "units": 25,
+          "days": null,
+          "stated": "250/250mcg"
+        },
+        {
+          "name": "Maintain",
+          "units": 30,
+          "days": null,
+          "stated": "300/300mcg"
+        }
+      ],
+      "_review": [
+        "Phase lengths were not given. Every phase is open-ended until set, so only Start would ever run.",
+        "\"5x weekly\" is stored as 5 days on / 2 off, the only weekly pattern the engine has.",
+        "\"Bedtime\" is stored as the Evening band (8:00 pm); there is no bedtime band."
+      ]
+    },
+    {
+      "route": "Subcutaneous",
+      "delivery": "syringe",
+      "stepsKey": "injectionStepsVial",
+      "diluent": "Bacteriostatic water",
+      "store": "fridge",
+      "storage": "Refrigerate after mixing.",
+      "draft": true,
+      "id": "tesaipa2x",
+      "short": "ti2",
+      "color": "plum",
+      "name": "Tesamorelin / Ipamorelin 2X Blend",
+      "_source": "Tesamorelin/Ipamorelin 2X blend: 5mg/5mg (10mg), 1mL, 5 on/2 off; 15u 1.5mg / 25u 2.5mg / 45u 4.5mg",
+      "components": [
+        {
+          "name": "Tesamorelin",
+          "mg": 5
+        },
+        {
+          "name": "Ipamorelin",
+          "mg": 5
+        }
+      ],
+      "vialMg": 10,
+      "diluentMl": 1,
+      "volumeMl": 1,
+      "schedule": {
+        "on": 5,
+        "off": 2
+      },
+      "statedFrequency": "5 on/2 off",
+      "phases": [
+        {
+          "name": "Start",
+          "units": 15,
+          "days": null,
+          "stated": "1.5mg"
+        },
+        {
+          "name": "Ramp",
+          "units": 25,
+          "days": null,
+          "stated": "2.5mg"
+        },
+        {
+          "name": "Maintain",
+          "units": 45,
+          "days": null,
+          "stated": "4.5mg"
+        }
+      ],
+      "_review": [
+        "Phase lengths were not given. Every phase is open-ended until set, so only Start would ever run.",
+        "Time of day was not given."
+      ]
+    },
+    {
+      "route": "Subcutaneous",
+      "delivery": "syringe",
+      "stepsKey": "injectionStepsVial",
+      "diluent": "Bacteriostatic water",
+      "store": "fridge",
+      "storage": "Refrigerate after mixing.",
+      "draft": true,
+      "id": "cjcnodac",
+      "short": "cnd",
+      "color": "slate",
+      "name": "CJC-1295 (no DAC)",
+      "_source": "CJC-1295 no DAC: 5mg, 5mL, 5 on/2 off; 12u 300mcg / 16u 400mcg / 20u 500mcg",
+      "components": [
+        {
+          "name": "CJC-1295 No DAC",
+          "mg": 5
+        }
+      ],
+      "vialMg": 5,
+      "diluentMl": 5,
+      "volumeMl": 5,
+      "schedule": {
+        "on": 5,
+        "off": 2
+      },
+      "statedFrequency": "5 on/2 off",
+      "phases": [
+        {
+          "name": "Start",
+          "units": 12,
+          "days": null,
+          "stated": "300mcg"
+        },
+        {
+          "name": "Ramp",
+          "units": 16,
+          "days": null,
+          "stated": "400mcg"
+        },
+        {
+          "name": "Maintain",
+          "units": 20,
+          "days": null,
+          "stated": "500mcg"
+        }
+      ],
+      "_review": [
+        "Phase lengths were not given. Every phase is open-ended until set, so only Start would ever run.",
+        "Time of day was not given.",
+        "5mg in 5mL is 1mg/mL, so 12u is 120mcg, 16u 160mcg and 20u 200mcg, not the 300/400/500mcg stated. The stated mcg would match 5mg in 2mL."
+      ]
+    },
+    {
+      "route": "Subcutaneous",
+      "delivery": "syringe",
+      "stepsKey": "injectionStepsVial",
+      "diluent": "Bacteriostatic water",
+      "store": "fridge",
+      "storage": "Refrigerate after mixing.",
+      "draft": true,
+      "id": "ipa",
+      "short": "ipa",
+      "color": "plum",
+      "name": "Ipamorelin",
+      "_source": "Ipamorelin: 5/10/15mg, 5mL, 5 nights weekly; 20u 200mcg / 30u 300mcg / 15u 300mcg",
+      "components": [
+        {
+          "name": "Ipamorelin",
+          "mg": 5
+        }
+      ],
+      "vialMg": 5,
+      "diluentMl": 5,
+      "volumeMl": 5,
+      "statedVialMg": "5/10/15",
+      "schedule": {
+        "on": 5,
+        "off": 2
+      },
+      "time": "Evening",
+      "statedFrequency": "5 nights weekly",
+      "phases": [
+        {
+          "name": "Start",
+          "units": 20,
+          "days": null,
+          "stated": "200mcg"
+        },
+        {
+          "name": "Ramp",
+          "units": 30,
+          "days": null,
+          "stated": "300mcg"
+        },
+        {
+          "name": "Maintain",
+          "units": 15,
+          "days": null,
+          "stated": "300mcg"
+        }
+      ],
+      "_review": [
+        "Phase lengths were not given. Every phase is open-ended until set, so only Start would ever run.",
+        "Three vial sizes in one row. A template holds one, so it is stored as the 5mg vial, the first listed.",
+        "On the 5mg vial, Start and Ramp match; Maintain 15u is 150mcg, not 300mcg. 15u = 300mcg holds only on the 10mg vial.",
+        "\"5 nights weekly\" is stored as 5 on / 2 off in the Evening band."
+      ]
+    },
+    {
+      "route": "Subcutaneous",
+      "delivery": "syringe",
+      "stepsKey": "injectionStepsVial",
+      "diluent": "Bacteriostatic water",
+      "store": "fridge",
+      "storage": "Refrigerate after mixing.",
+      "draft": true,
+      "id": "bpc5ml",
+      "short": "bp5",
+      "color": "sage",
+      "name": "BPC-157 (5 mL)",
+      "_source": "BPC-157: 10/15mg, 5mL, daily; 12.5u 250mcg / 25u 500mcg / 16.7u 500mcg",
+      "components": [
+        {
+          "name": "BPC-157",
+          "mg": 10
+        }
+      ],
+      "vialMg": 10,
+      "diluentMl": 5,
+      "volumeMl": 5,
+      "statedVialMg": "10/15",
+      "schedule": {
+        "on": 7,
+        "off": 0
+      },
+      "statedFrequency": "daily",
+      "phases": [
+        {
+          "name": "Start",
+          "units": 12.5,
+          "days": null,
+          "stated": "250mcg"
+        },
+        {
+          "name": "Ramp",
+          "units": 25,
+          "days": null,
+          "stated": "500mcg"
+        },
+        {
+          "name": "Maintain",
+          "units": 16.7,
+          "days": null,
+          "stated": "500mcg"
+        }
+      ],
+      "_review": [
+        "Phase lengths were not given. Every phase is open-ended until set, so only Start would ever run.",
+        "Time of day was not given.",
+        "Two vial sizes in one row. A template holds one, so it is stored as the 10mg vial, the first listed.",
+        "On the 10mg vial, Start and Ramp match; Maintain 16.7u is 334mcg, not 500mcg. 16.7u = 500mcg holds only on the 15mg vial.",
+        "12.5u and 16.7u are fractional; a standard U-100 syringe is marked in whole units."
+      ]
+    },
+    {
+      "route": "Subcutaneous",
+      "delivery": "syringe",
+      "stepsKey": "injectionStepsVial",
+      "diluent": "Bacteriostatic water",
+      "store": "fridge",
+      "storage": "Refrigerate after mixing.",
+      "draft": true,
+      "id": "ghk5ml",
+      "short": "gh5",
+      "color": "clay",
+      "name": "GHK-Cu (5 mL)",
+      "_source": "GHK-Cu: 50mg, 5mL, daily; 10u 1mg / 20u 2mg / 30u 3mg",
+      "components": [
+        {
+          "name": "GHK-Cu",
+          "mg": 50
+        }
+      ],
+      "vialMg": 50,
+      "diluentMl": 5,
+      "volumeMl": 5,
+      "schedule": {
+        "on": 7,
+        "off": 0
+      },
+      "statedFrequency": "daily",
+      "phases": [
+        {
+          "name": "Start",
+          "units": 10,
+          "days": null,
+          "stated": "1mg"
+        },
+        {
+          "name": "Ramp",
+          "units": 20,
+          "days": null,
+          "stated": "2mg"
+        },
+        {
+          "name": "Maintain",
+          "units": 30,
+          "days": null,
+          "stated": "3mg"
+        }
+      ],
+      "_review": [
+        "Phase lengths were not given. Every phase is open-ended until set, so only Start would ever run.",
+        "Time of day was not given."
+      ]
+    },
+    {
+      "route": "Subcutaneous",
+      "delivery": "syringe",
+      "stepsKey": "injectionStepsVial",
+      "diluent": "Bacteriostatic water",
+      "store": "fridge",
+      "storage": "Refrigerate after mixing.",
+      "draft": true,
+      "id": "glow42",
+      "short": "g42",
+      "color": "clay",
+      "name": "Glow Blend 42 mg (GHK-Cu 27 / BPC-157 5 / TB-500 10)",
+      "_source": "Glow Blend (GHK-Cu 27/BPC-157 5/TB-500 10mg): 42mg total, 3mL, daily; 10u 900mcg / 15u 1350mcg / 20u 1800mcg",
+      "components": [
+        {
+          "name": "GHK-Cu",
+          "mg": 27
+        },
+        {
+          "name": "BPC-157",
+          "mg": 5
+        },
+        {
+          "name": "TB-500",
+          "mg": 10
+        }
+      ],
+      "vialMg": 42,
+      "diluentMl": 3,
+      "volumeMl": 3,
+      "schedule": {
+        "on": 7,
+        "off": 0
+      },
+      "statedFrequency": "daily",
+      "phases": [
+        {
+          "name": "Start",
+          "units": 10,
+          "days": null,
+          "stated": "900mcg"
+        },
+        {
+          "name": "Ramp",
+          "units": 15,
+          "days": null,
+          "stated": "1350mcg"
+        },
+        {
+          "name": "Maintain",
+          "units": 20,
+          "days": null,
+          "stated": "1800mcg"
+        }
+      ],
+      "_review": [
+        "Phase lengths were not given. Every phase is open-ended until set, so only Start would ever run.",
+        "Time of day was not given.",
+        "The stated mcg counts GHK-Cu only (10u = 900mcg GHK-Cu). The whole blend at 10u is 1.4mg. The other Glow row counts the whole blend."
+      ]
+    },
+    {
+      "route": "Subcutaneous",
+      "delivery": "syringe",
+      "stepsKey": "injectionStepsVial",
+      "diluent": "Bacteriostatic water",
+      "store": "fridge",
+      "storage": "Refrigerate after mixing.",
+      "draft": true,
+      "id": "glow45",
+      "short": "g45",
+      "color": "clay",
+      "name": "Glow Blend 45 mg (GHK-Cu 30 / BPC-157 5 / TB-500 10)",
+      "_source": "Glow Blend (GHK-Cu 30/BPC-157 5/TB-500 10mg): 45mg total, 5mL, 2-3x weekly then daily; 11u 1mg / 22u 2mg / 33u 3mg",
+      "components": [
+        {
+          "name": "GHK-Cu",
+          "mg": 30
+        },
+        {
+          "name": "BPC-157",
+          "mg": 5
+        },
+        {
+          "name": "TB-500",
+          "mg": 10
+        }
+      ],
+      "vialMg": 45,
+      "diluentMl": 5,
+      "volumeMl": 5,
+      "statedFrequency": "2-3x weekly then daily",
+      "phases": [
+        {
+          "name": "Start",
+          "units": 11,
+          "days": null,
+          "stated": "1mg"
+        },
+        {
+          "name": "Ramp",
+          "units": 22,
+          "days": null,
+          "stated": "2mg"
+        },
+        {
+          "name": "Maintain",
+          "units": 33,
+          "days": null,
+          "stated": "3mg"
+        }
+      ],
+      "_review": [
+        "Phase lengths were not given. Every phase is open-ended until set, so only Start would ever run.",
+        "Time of day was not given.",
+        "The stated mg counts the whole blend (11u = 0.99mg total). The other Glow row counts GHK-Cu only.",
+        "\"2-3x weekly then daily\" changes frequency between phases, which a template cannot express. No schedule is stored, so the engine would treat it as daily throughout, including the 2-3x weekly opening."
+      ]
+    },
+    {
+      "route": "Subcutaneous",
+      "delivery": "syringe",
+      "stepsKey": "injectionStepsVial",
+      "diluent": "Bacteriostatic water",
+      "store": "fridge",
+      "storage": "Refrigerate after mixing.",
+      "draft": true,
+      "id": "epitalon",
+      "short": "epi",
+      "color": "brass",
+      "name": "Epitalon",
+      "_source": "Epitalon: 50mg, 5mL, 10-20 days 2-3x a year; 50u 5mg / 75u 7.5mg / 100u 10mg",
+      "components": [
+        {
+          "name": "Epitalon",
+          "mg": 50
+        }
+      ],
+      "vialMg": 50,
+      "diluentMl": 5,
+      "volumeMl": 5,
+      "statedFrequency": "10-20 days 2-3x a year",
+      "phases": [
+        {
+          "name": "Start",
+          "units": 50,
+          "days": null,
+          "stated": "5mg"
+        },
+        {
+          "name": "Ramp",
+          "units": 75,
+          "days": null,
+          "stated": "7.5mg"
+        },
+        {
+          "name": "Maintain",
+          "units": 100,
+          "days": null,
+          "stated": "10mg"
+        }
+      ],
+      "_review": [
+        "Phase lengths were not given. Every phase is open-ended until set, so only Start would ever run.",
+        "Time of day was not given.",
+        "\"10-20 days 2-3x a year\" is a course repeated through the year, which a template cannot express. No schedule is stored, so the engine would treat it as daily with no end.",
+        "75u and 100u are past the 50-unit syringe the card draws; it would need a 100-unit (1 mL) syringe."
+      ]
     }
   ],
   "injectionStepsSyringe": [

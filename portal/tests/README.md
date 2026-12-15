@@ -290,3 +290,12 @@ weekly four times then monthly, toxin every three months, filler with no
 cadence at all, polynucleotides every four weeks for a course of three,
 liquid lipo at eight to ten weeks for a course of two. Also the colours,
 and that a treatment not on the menu is dropped rather than stored.
+
+## draft-vials.mjs
+
+The nine vials added for review in December 2026. Their unit numbers must
+survive the engine exactly (the engine overwrites units from mg, so these
+carry none); each is a draft; no draft or retired template reaches the
+patient's "+" picker; and adding them changes how no existing product
+resolves — short names share a lookup table with ids. It also prints the
+stated dose beside what the engine computes, which is the review sheet.

@@ -461,7 +461,19 @@ The catalogue is stored in `patients/jessica/templates.json`.
 | `tesa` | Tesamorelin | 30 mg / 3 mL | pen | daily | Evening | Weeks 1–2 1 mg for 14 d → 2 mg, open ⚠ `needsDose` |
 | `semax` | Semax | 20 mg / 3 mL | pen | 5 on / 2 off | Morning | Standard 1 mg, open |
 | `tirz` | **Tirzepatide** (17 mg/mL) | **1 mL fixed** | **syringe** | weekly | Morning | Set up by the patient; guide 17→19→22→25→27→30 u |
-| `nad` | NAD+ (pen) — **RETIRED** | 500 mg / 3 mL | pen | daily | Morning | Kept only so old cards still render; hidden from all pickers |
+| `nad` | NAD+ (pen) — **RETIRED** | 500 mg / 3 mL | pen | daily | Morning | Hidden from all pickers. ⚠ A card stored with `nad` actually renders as `nadvial`, because `nadvial`'s short name is also `nad` and short names share a lookup table with ids (see §21) |
+
+**Drafts awaiting review (added December 2026):** `cjcipa2x`, `tesaipa2x`,
+`cjcnodac`, `ipa`, `bpc5ml`, `ghk5ml`, `glow42`, `glow45`, `epitalon`. These
+are 5 mL / 3 mL / 1 mL vials reconstituted with bacteriostatic water and
+drawn on a U-100 syringe. Each carries `draft: true`, a `_review` list of
+open questions, its source line verbatim in `_source`, and the stated
+mg/mcg per phase in `stated` (never computed from). Their phases store
+**units only**, because the engine overwrites units from mg whenever a phase
+carries mg, and these were to be copied exactly. Drafts appear in Studio
+under "Drafts — awaiting your review" with a confirmation before use, and in
+no patient picker and no sticker list. To approve one, resolve its `_review`
+items and delete `draft`.
 
 **Tirzepatide guide titration:** weeks 1–2 at 17 units, week 3 at 19, weeks
 4–5 at 22, weeks 6–7 at 25, weeks 8–9 at 27, week 10 onward at 30. The ceiling

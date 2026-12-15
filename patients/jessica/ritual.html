@@ -938,6 +938,10 @@ function wizSteps() {
 function addableTemplates() {
   return ((TEMPLATES && TEMPLATES.templates) || [])
     .filter(t => t.id !== 'custom')
+    // A draft is awaiting the physician's review and a retired template
+    // is kept only so old cards still render. Neither is hers to add —
+    // this list used to offer both.
+    .filter(t => !t.draft && !t.retired)
     .filter(t => !PENS.some(p => p.id === t.id || p.template === t.id));
 }
 

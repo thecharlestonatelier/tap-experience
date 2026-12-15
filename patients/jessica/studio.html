@@ -428,6 +428,9 @@ function setReady(ready, why) {
 
   wireCombo($('penSearch'), $('penOptions'),
     q => TPL.templates
+      // Drafts await review and retired templates only keep old cards
+      // rendering; a new fragment card must never carry either.
+      .filter(t => !t.draft && !t.retired)
       .filter(t => !q || t.name.toLowerCase().includes(q) || t.id.includes(q) ||
                    t.components.some(c => c.name.toLowerCase().includes(q)))
       .map(t => ({ label: t.name, sub: t.components.map(c => `${c.name} ${c.mg}`).join(' / ') + ` mg · ${t.volumeMl} mL`, value: t.id })),
