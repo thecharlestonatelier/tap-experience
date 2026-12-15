@@ -391,6 +391,17 @@ function dialLead(pen) {
   return isSyringe(pen) ? 'Draw up to' : 'Turn your pen to';
 }
 
+/* A dose as it is said, wherever it is said. A vial is drawn in UNITS on
+   an insulin syringe and is never "clicks" — that is a pen's word, for the
+   detents on its dial — so a vial's number always carries the word. A
+   pen's number is the dial setting and stands alone, as it always has.
+
+   One helper, because the same dose is written in five places (card,
+   rhythm, day detail, log sheet, calendar) and five copies drift. */
+function doseUnits(pen, n) {
+  return isSyringe(pen) ? `${n} units` : `${n}`;
+}
+
 /* ---------- syringe draw-up figure ----------
    A pen has a dial that stops on the number. A vial does not: she is
    holding a barrel with sixty little lines on it and a number to find
@@ -404,9 +415,19 @@ function dialLead(pen) {
    invitation to draw up to the wrong line. */
 var SYRINGE_UNITS = 50;
 
+/* The syringe the atelier dispenses: a BD 50-unit (0.5 mL) insulin syringe. */
+var SYRINGE_NAME = '50-unit BD insulin syringe';
+
 function syringeFigure(units, cap) {
   const max = cap || SYRINGE_UNITS;
-  const u = Math.max(0, Math.min(max, Number(units) || 0));
+  /* A dose the syringe cannot hold is not drawn at all. Clamping it — the
+     old behaviour — drew a 75-unit dose with the plunger at 50, a picture
+     of the wrong dose beside the right number. How a dose over 50 units
+     should be shown (a second draw, a larger syringe) is the physician's
+     decision, so until it is made the card states the number in words
+     and draws nothing that contradicts it. */
+  if ((Number(units) || 0) > max) return '';
+  const u = Math.max(0, Number(units) || 0);
   const X0 = 60, X1 = 280, PX = (X1 - X0) / max;
   const at = n => X0 + n * PX;
   const mark = at(u);
@@ -420,7 +441,7 @@ function syringeFigure(units, cap) {
     nums += `<text x="${at(i).toFixed(1)}" y="23">${i}</text>`;
 
   return `<svg class="syr" viewBox="0 0 320 98" role="img"
-    aria-label="A ${max} unit insulin syringe drawn up to the ${u} unit mark">
+    aria-label="A ${max}-unit BD insulin syringe drawn up to the ${u} unit mark">
     <style>
       .syr .s-barrel { fill:#FFFCF6; stroke:var(--hairline); stroke-width:1.5; }
       .syr .s-fill   { fill:var(--brass); opacity:.32; }
@@ -706,6 +727,13 @@ function decodeLegacyCard(payload, templates) {
 }
 
 function buildConfig(name, pens, templates, startDate) {
+  /* A template with no schedule is daily — the same default the supply
+     projection and Card Studio already use — stated here once, where
+     every pen passes. Without it the first `pen.schedule.weekly` read
+     throws and the page never draws: a draft whose real schedule cannot be
+     expressed yet (Glow 45's "2-3x weekly then daily", Epitalon's courses)
+     took the whole card down with it. Its _review note says it is daily. */
+  (pens || []).forEach(p => { if (p && !p.schedule) p.schedule = { on: 7, off: 0 }; });
   const t = new Date();
   const fallback = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
   return {
@@ -838,7 +866,9 @@ function stateReport() {
         rest: !dose
       };
     }),
-    supply: PENS.map(pen => {
+    // A pen with no vial size has no supply to report. Left in, it would
+    // report the end of its protocol as if it were the day the vial ran dry.
+    supply: PENS.filter(pen => pen.volumeMl > 0).map(pen => {
       const s = supply(pen);
       return {
         template: pen.template || pen.id,
@@ -986,6 +1016,7 @@ function penFromTemplate(tpl, id, startDate) {
   pen.template = tpl.id;
   pen.startDate = startDate;
   pen.addedByPatient = true;
+  if (!pen.schedule) pen.schedule = { on: 7, off: 0 };   // as in buildConfig
   return pen;
 }
 
@@ -1698,7 +1729,7 @@ function buildICS() {
       if (!dose) return;
       const start = icsInstant(d, when);
       const end = new Date(start.getTime() + 15 * 60000);
-      const title = `${pen.name} — ${dialLead(pen).toLowerCase()} ${dose.units}`;
+      const title = `${pen.name} — ${dialLead(pen).toLowerCase()} ${doseUnits(pen, dose.units)}`;
       const uid = icsUid(pen, d);
       uids.push(uid);
       // The event carries the way back. A patient looking at a dose in

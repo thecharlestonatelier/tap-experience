@@ -933,7 +933,7 @@ async function refresh() {
               title="Who activated this card">${c.activatedBy ? '✓ Linked' : 'Not linked'}</span></td>
       <td style="text-align:right"><button class="ghost sm" data-copy="${c.slug}">Copy URL</button></td>
     </tr>
-    <tr class="link-detail" data-slug="${c.slug}" hidden><td colspan="8"></td></tr>`;
+    <tr class="link-detail" data-slug="${c.slug}" hidden><td colspan="10"></td></tr>`;
   }).join('');
 
   $('rows').querySelectorAll('tr').forEach(tr =>
@@ -1282,6 +1282,8 @@ function penLife(t, phases) {
 
 function lifeLine(t, phases) {
   if (!phases || !phases.length) return '';
+  // penLife() assumes 3 mL when a template has no volume. Say so instead.
+  if (!(t.volumeMl > 0)) return '<strong>Vial size not set</strong> — how long it lasts cannot be worked out yet.';
   const L = penLife(t, phases);
   if (!L.doses) return '';
   const wasted = L.left > 0.05
@@ -1424,7 +1426,8 @@ function supplyCells(s) {
     // Named, not blank. A vial she sets up herself on a card she has never
     // opened has no supply anyone can state, and an empty cell reads as
     // "she is fine" — the one thing it does not mean.
-    const why = unknown.length ? 'not set up on her phone yet' : '';
+    const why = unknown.length
+      ? 'Supply unknown: a vial she sizes herself and has not set up yet, or a template with no vial size' : '';
     return `<td class="num cold" title="${why}">${unknown.length ? '?' : '—'}</td>
             <td class="num cold" title="${why}">${unknown.length ? 'not set up' : '—'}</td>`;
   }

@@ -1046,7 +1046,44 @@
         "Phase lengths were not given. Every phase is open-ended until set, so only Start would ever run.",
         "Time of day was not given.",
         "\"10-20 days 2-3x a year\" is a course repeated through the year, which a template cannot express. No schedule is stored, so the engine would treat it as daily with no end.",
-        "75u and 100u are past the 50-unit syringe the card draws; it would need a 100-unit (1 mL) syringe."
+        "75u and 100u do not fit on the 50-unit BD syringe the card draws. How should they be shown? Until you decide, the card states the number in words and draws no syringe for them, rather than drawing a 50-unit mark beside a 75-unit dose."
+      ]
+    },
+    {
+      "id": "aod",
+      "short": "aod",
+      "color": "slate",
+      "name": "AOD",
+      "_source": "AOD: 25 units (250 mcg) in the morning, completely fasted, 30 minutes before eating, for the best lipolytic effect; 5 days on, 2 days off; usual protocols run 12 weeks.",
+      "delivery": "syringe",
+      "stepsKey": "injectionStepsVial",
+      "draft": true,
+      "components": [
+        {
+          "name": "AOD"
+        }
+      ],
+      "schedule": {
+        "on": 5,
+        "off": 2
+      },
+      "time": "Morning",
+      "statedFrequency": "5 days on, 2 days off",
+      "advisory": "Take in the morning, completely fasted, 30 minutes before eating, for the best lipolytic effect.",
+      "phases": [
+        {
+          "name": "Standard",
+          "units": 25,
+          "days": 84,
+          "stated": "250mcg"
+        }
+      ],
+      "_review": [
+        "Vial size and water volume were not given and are left blank. 25 units = 250 mcg works out to 1 mg/mL, but that was not stated, so nothing is filled in from it.",
+        "With no vial size, nothing can say how many doses a vial holds or when it runs out; the card shows no supply for it until one is set.",
+        "Route was not given.",
+        "Storage was not given; the vial injection steps shown assume a refrigerated vial.",
+        "Stored as one 12-week phase (84 days), from \"usual protocols run 12 weeks\", so the card ends the protocol there."
       ]
     }
   ],

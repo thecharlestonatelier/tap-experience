@@ -321,6 +321,14 @@ function stop(title, why, actions) {
     <div class="card">
       <p class="line">${esc(CFG.patient.name)} · <b>${dose.units}</b> units${
         isSyringe(pen) ? '' : ` · ${round(dose.totalMg, 2)} mg`}</p>
+      ${/* The moment she is holding the syringe is the moment to show it
+            drawn. A dose the syringe cannot hold draws nothing — see
+            syringeFigure — and the number above stands alone. */
+        isSyringe(pen) && syringeFigure(dose.units) ? `
+        <div style="margin:14px 0 4px">
+          <div style="width:100%;max-width:330px;margin:0 auto">${syringeFigure(dose.units)}</div>
+          <p class="note" style="margin:2px 0 0;text-align:center">on a ${SYRINGE_NAME}</p>
+        </div>` : ''}
       <button class="act" id="go">Yes</button>
       <a class="ghost" href="${esc(HOME)}">No</a>
     </div>

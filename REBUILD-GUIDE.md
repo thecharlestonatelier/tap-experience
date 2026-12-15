@@ -464,7 +464,9 @@ The catalogue is stored in `patients/jessica/templates.json`.
 | `nad` | NAD+ (pen) — **RETIRED** | 500 mg / 3 mL | pen | daily | Morning | Hidden from all pickers. ⚠ A card stored with `nad` actually renders as `nadvial`, because `nadvial`'s short name is also `nad` and short names share a lookup table with ids (see §21) |
 
 **Drafts awaiting review (added December 2026):** `cjcipa2x`, `tesaipa2x`,
-`cjcnodac`, `ipa`, `bpc5ml`, `ghk5ml`, `glow42`, `glow45`, `epitalon`. These
+`cjcnodac`, `ipa`, `bpc5ml`, `ghk5ml`, `glow42`, `glow45`, `epitalon`, `aod`.
+`aod` deliberately has **no vial size or water volume** (not given); until
+one is set it reports no supply anywhere rather than an invented one. These
 are 5 mL / 3 mL / 1 mL vials reconstituted with bacteriostatic water and
 drawn on a U-100 syringe. Each carries `draft: true`, a `_review` list of
 open questions, its source line verbatim in `_source`, and the stated
@@ -496,6 +498,20 @@ card suggests the next one in rotation.
   units** → wipe the skin → pinch an inch, insert at 90° → sharps container.
 - *Tirzepatide:* the same, but starting from the **freezer**: thaw about 5
   minutes.
+
+**Vials are said in units, never clicks.** "Clicks" is a pen's word, for the
+detents on its dial. Every vial dose carries the word "units" (`doseUnits()`),
+on the card, Rhythm sheet, day detail, log sheet and calendar title, and is
+drawn on a **50-unit BD insulin syringe** (`SYRINGE_NAME`). A dose larger than
+the syringe holds is **not drawn at all**: a clamped drawing once showed a
+75-unit dose with the plunger at 50. How to show such doses is an open
+decision (§23).
+
+**A template with no schedule is daily**, set once in `buildConfig()`.
+Without that, the first `pen.schedule.weekly` read throws and the card never
+draws. **A template with no vial size has no supply**: `supplyView()`,
+`stateReport()`, the dashboard projection and Studio's phase editor all
+treat it as unknown, never as an assumed 3 mL.
 
 **Vial and syringe display rule:** say only **"Draw up to 30"** on a 50-unit
 insulin syringe, and draw the syringe with the mark called out. **Never show
@@ -1061,6 +1077,10 @@ are rest days and the dose card will not render.
 
 - Calendar events: remove the dial number so patients open the app (§15)?
 - Fat dissolving cadence: 6–8 weeks × 2–3 sessions, or 8–10 weeks × 1–2 (§9)?
+- Epitalon's 75- and 100-unit doses do not fit a 50-unit syringe: how should
+  they be shown? (Today: the number in words, no drawing.)
+- The nine December drafts and AOD each carry a `_review` list to resolve before
+  approval (phase lengths, times of day, vial sizes, schedules).
 - Tesamorelin and four other titrations are flagged `needsDose` as
   placeholders.
 

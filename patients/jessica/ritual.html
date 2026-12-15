@@ -122,6 +122,12 @@
     font-size: 62px; line-height: .85; color: var(--pc, var(--brass));
     margin-left: auto;
   }
+  /* "units" beside a vial's number, small, so the number still reads first. */
+  .dial-unit {
+    align-self: flex-end; margin-left: 6px; margin-bottom: 4px;
+    font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted);
+  }
   .dial-sub { font-size: 12.5px; color: var(--muted); margin-top: 9px; }
 
   /* The syringe, drawn to the mark. It sits straight under the number so
@@ -1121,6 +1127,11 @@ function addLog(id, date, site) {
 
 /* View-model over the shared supply engine — what the gauges display. */
 function supplyView(pen) {
+  /* No vial size, no supply. A blank volume — AOD's, until the atelier
+     sets one — would otherwise project as NaN mL and NaN%. Returning
+     nothing hides every gauge, count and refill line for that pen, which
+     is the truth: nobody can yet say how long it lasts. */
+  if (!(pen.volumeMl > 0)) return null;
   const s = supply(pen);
   return {
     pctLeft: s.pctLeft,
@@ -1217,7 +1228,10 @@ function renderToday() {
     if (!dose) return;
     const supply = supplyView(pen);
     const done = isLogged(pen.id, t);
-    const comp = pen.components.map(c => `${c.name} ${c.mg}`).join(' / ');
+    // What is in the vial, saying only what is known: a blank vial size
+    // (AOD's) is left out rather than printed as "undefined mg".
+    const known = pen.components.every(c => c.mg != null);
+    const comp = known ? pen.components.map(c => `${c.name} ${c.mg}`).join(' / ') + ' mg' : '';
 
     const card = document.createElement('div');
     card.className = `dose-card c-${pen.color || 'brass'}`;
@@ -1226,8 +1240,13 @@ function renderToday() {
         <div class="chip">${pen.short || pen.name.slice(0,3)}</div>
         <div style="flex:1">
           <div class="dose-name">${pen.name}</div>
-          <div class="dose-meta">${comp} mg · ${pen.volumeMl} mL${pen.ratioNote ? ` · ${pen.ratioNote}` : ''}</div>
-          <div class="dose-meta">${pen.time} · ${prettyTime(timeFor(pen))} · ${pen.route}</div>
+          <div class="dose-meta">${[comp, pen.volumeMl ? `${pen.volumeMl} mL` : '', pen.ratioNote || '']
+            .filter(Boolean).join(' · ') || 'Vial size not set'}</div>
+          <div class="dose-meta">${/* A missing time or route is left out, never printed
+            as "undefined" — and no time is shown at all for a pen with none,
+            since timeFor() would otherwise supply an invented 9:00 am. */
+            [pen.time, pen.time ? prettyTime(timeFor(pen)) : '', pen.route]
+              .filter(Boolean).join(' · ')}</div>
           <span class="phase-pill">${dose.phase.name}</span>
         </div>
         <button type="button" class="pen-x" data-drop="${pen.id}"
@@ -1237,12 +1256,12 @@ function renderToday() {
 
       <div class="dial">
         <span class="dial-lead">${dialLead(pen)}</span>
-        <span class="dial-num">${dose.units}</span>
+        <span class="dial-num">${dose.units}</span>${isSyringe(pen) ? '<span class="dial-unit">units</span>' : ''}
       </div>
       ${isSyringe(pen) ? `
         <div class="syr-wrap">
           ${syringeFigure(dose.units)}
-          <div class="dial-sub">on a ${SYRINGE_UNITS}-unit insulin syringe</div>
+          <div class="dial-sub">on a ${SYRINGE_NAME}</div>
         </div>`
       : `<div class="dial-sub">${round(dose.totalMg, 2)} mg &middot; ${round(dose.ml, 2)} mL per dose</div>`}
       ${onLastDose(pen, selectedDay) && pen.setup ? `
@@ -1421,7 +1440,7 @@ function renderDayDetail() {
         <span class="dot"></span><span class="nm">${pen.name}</span>
         <span class="amt">${taken
           ? '✓ Taken'
-          : `${isSyringe(pen) ? 'Draw up to' : 'Turn to'} ${dose.units} · ${pen.time}`}</span>
+          : `${isSyringe(pen) ? 'Draw up to' : 'Turn to'} ${doseUnits(pen, dose.units)}${pen.time ? ` · ${pen.time}` : ''}`}</span>
         ${open ? `<button type="button" class="line-log"
           data-logday="${pen.id}|${iso(d)}">Log it</button>` : ''}</div>`;
     }).join('') : '<div class="line"><span class="nm" style="color:var(--muted)">Day off</span></div>'}`;
@@ -1477,7 +1496,8 @@ function renderRhythm() {
         <div class="supply-head">
           <div class="chip">${pen.short || pen.name.slice(0,3)}</div>
           <div style="flex:1"><div style="color:var(--espresso);font-size:16px">${pen.name}</div>
-          <div class="dose-meta">${freqShort(pen)} · ${pen.time} · from ${fmtShort(penStart(pen))}</div></div>
+          <div class="dose-meta">${[freqShort(pen), pen.time, `from ${fmtShort(penStart(pen))}`]
+            .filter(Boolean).join(' · ')}</div></div>
           <!-- Every pen appears here, due today or not, which is why the
                way to take one off lives here as well as on the dose card.
                A rest day used to leave her with no control at all. -->
@@ -1492,7 +1512,7 @@ function renderRhythm() {
             ? '<div class="rhythm-hint">Tap a ringed day to log a dose you took.</div>' : ''}
         <div style="margin-top:16px">
           <div class="kv"><span class="k">Current phase</span><span class="v">${dose ? dose.phase.name : '—'}</span></div>
-          <div class="kv"><span class="k">${dialLead(pen)}</span><span class="v">${dose ? dose.units : '—'}</span></div>
+          <div class="kv"><span class="k">${dialLead(pen)}</span><span class="v">${dose ? doseUnits(pen, dose.units) : '—'}</span></div>
           ${supply ? `<div class="kv"><span class="k">Doses left in ${vessel(pen)}</span><span class="v">${supply.dosesLeft}</span></div>` : ''}
         </div>
       </div>`;
@@ -1615,7 +1635,7 @@ function openLog(id, when) {
   document.getElementById('modalBody').textContent = past
     ? `This marks ${fmtLong(d)} as taken. Only do this if you did take it.`
     : isSyringe(pen)
-      ? `${dialLead(pen)} ${dose.units}`
+      ? `${dialLead(pen)} ${doseUnits(pen, dose.units)}`
       : `${dialLead(pen)} ${dose.units} · ${round(dose.ml,2)} mL — ` +
         `${primaryOf(dose).name} ${round(primaryOf(dose).mg,2)} mg`;
 

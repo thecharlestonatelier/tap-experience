@@ -147,6 +147,9 @@ function supplyFor(rec, webRoot, now = Date.now()) {
     // A vial she sizes herself cannot be projected from here, and saying
     // nothing is better than saying a number that is not hers.
     if (!t || t.setup) continue;
+    // No vial size, no projection — penLife() would otherwise assume 3 mL
+    // and report a run-out date for a vial nobody has measured.
+    if (!(t.volumeMl > 0)) continue;
     if (elapsed == null || elapsed < 0) continue;
     const phases = pen.phases || t.phases || [];
     const L = penLife(t, phases);
@@ -173,7 +176,7 @@ function unknownOf(rec, list, seen) {
   return (rec.pens || [])
     .filter(p => !seen.has(p.template))
     .map(p => list.find(x => x.id === p.template))
-    .filter(t => t && t.setup)
+    .filter(t => t && (t.setup || !(t.volumeMl > 0)))   // set up on her phone, or no vial size yet
     .map(t => t.name);
 }
 

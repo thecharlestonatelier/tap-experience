@@ -3,3 +3,6 @@ portal/.data/
 portal/.data-*/
 
 .superpowers/
+
+# screenshots the test suites write while running
+portal/tests/_*.png

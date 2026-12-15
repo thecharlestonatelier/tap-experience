@@ -68,7 +68,7 @@ p.on('pageerror', e => { console.log(' FAIL  page error — ' + e.message); bad+
 await p.goto(`${BASE}/studio/`);
 await p.waitForTimeout(3000);
 
-const row = s => p.locator(`tr[data-slug="${s}"]`);
+const row = s => p.locator(`tr:not(.link-detail)[data-slug="${s}"]`);
 const pills = async s => (await row(s).locator('.pill').allInnerTexts()).join(' | ');
 
 check('a fresh vial raises nothing',
@@ -116,7 +116,7 @@ await br.close();
   const q = await c2.newPage();
   q.on('pageerror', e => { console.log(' FAIL  page error — ' + e.message); bad++; });
   await q.goto(`${BASE}/studio/`); await q.waitForTimeout(3000);
-  const pl = (await q.locator(`tr[data-slug="${slug}"] .pill`).allInnerTexts()).join(' | ');
+  const pl = (await q.locator(`tr:not(.link-detail)[data-slug="${slug}"] .pill`).allInnerTexts()).join(' | ');
   check('a vial she sized herself is flagged from her own report',
         /out of/i.test(pl) && /tirzepatide/i.test(pl), pl);
 
@@ -130,10 +130,10 @@ await br.close();
     body: JSON.stringify({ startDate: daysAgo(10), today: [],
       supply: [{ template: 'tirz', dosesLeft: 1, lastDose: daysAgo(-6) }] }) });
   await q.reload(); await q.waitForTimeout(3000);
-  const pl2 = (await q.locator(`tr[data-slug="${slug2}"] .pill`).allInnerTexts()).join(' | ');
+  const pl2 = (await q.locator(`tr:not(.link-detail)[data-slug="${slug2}"] .pill`).allInnerTexts()).join(' | ');
   check('and six days out reads as running low, not out',
         /6d left/i.test(pl2) && !/out of/i.test(pl2), pl2);
-  await q.locator(`tr[data-slug="${slug}"]`).screenshot({ path: 'tests/_out.png' });
+  await q.locator(`tr:not(.link-detail)[data-slug="${slug}"]`).screenshot({ path: 'tests/_out.png' });
   await br2.close();
 }
 
